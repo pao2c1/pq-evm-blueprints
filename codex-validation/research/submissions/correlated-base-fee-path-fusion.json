@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EIP-1559 fee intervals under correlated trajectories and prefix-intersection fusion",
+  "claim": "For any finite family of admissible correlated gas-use trajectories, the natural starting fees below a specified cap which meet all intermediate and terminal windows are exactly the intersection of backward-reconstructed intervals. The single-step inverse window transformer commutes with intersection and finite folds, allowing a shared-suffix dynamic program indexed by exact remaining gas budget. A separate executable DP gives each endpoint with a legal extremizing path; the full budget DP itself has not yet been formalized in Lean.",
+  "novelty": "Extends #4173 beyond independent per-block gas ranges. Its previously credited inverse threshold proof is reused with attribution, not claimed novel. The new result handles arbitrary finite correlated path families and proves the fold-fusion lemma used to collapse identical residual-budget states. Independent intervals reject fee 11 in a two-block 5000-gas-total example where every legal correlated scenario admits it. This is a fee-update result, not a bug report.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4173",
+      "relationship": "Credited exact inverse threshold and independent-range interval theorem; inverse proof reused directly."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Fees/BaseFee.lean",
+      "relationship": "Native EIP-1559 integer fee rule at current policy pin."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Fees/BaseFee.lean",
+      "relationship": "Native proof equations for all three branches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3631",
+      "relationship": "Earlier terminal budgets and extreme loads; here correlated finite path sets and fold fusion."
+    }
+  ],
+  "research_direction": "Execution layer EIP-1559, exact correlated robust verification",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4173",
+        "title": "Robust backward reconstruction",
+        "authors": [
+          "pao2c1"
+        ],
+        "relationship": "Credited exact inverse threshold and independent-range interval theorem; inverse proof reused directly.",
+        "priority_evidence": "Pinned source or public PR reviewed on 2026-12-22."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Fees/BaseFee.lean",
+        "title": "Current pinned EthLib base fee",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Native EIP-1559 integer fee rule at current policy pin.",
+        "priority_evidence": "Pinned source or public PR reviewed on 2026-12-22."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Fees/BaseFee.lean",
+        "title": "Current pinned EthLib base fee lemmas",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Native proof equations for all three branches.",
+        "priority_evidence": "Pinned source or public PR reviewed on 2026-12-22."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3631",
+        "title": "Earlier backward fee budgets",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Earlier terminal budgets and extreme loads; here correlated finite path sets and fold fusion.",
+        "priority_evidence": "Pinned source or public PR reviewed on 2026-12-22."
+      }
+    ],
+    "discovery_basis": "Reviewed current track policy, pinned upstream declarations, the user's credited PRs and targeted public PR search. Derived candidate theorem; implemented and independently regression-tested finite reference model. Full duplicate and formal checks pending."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/correlated-base-fee-path-fusion.json",
+    "reproduce": "210600 threshold checks and 25634 correlated-budget checks passed (fee_budget.py); Lean source candidate not compiled. REQUIRED BEFORE SUBMISSION: run pnp format and pnp check research/submissions/correlated-base-fee-path-fusion.json --lean in pinned Policy v7. No official local or hosted verification is claimed."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdf951C890dC37866a752306B5164924cae3334B7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Contributor directed the effort. Codex formulated the new candidate results, prepared Lean sources and implemented and ran Python regressions. Previously credited inverse-threshold proof in #4173 is attributed and reused directly."
+  },
+  "limitations": "Natural-number fee update only, with given gas limits/usages; not header validity, transaction inclusion, initial London transition or adaptive game reachability. DP algorithm and endpoint witnesses are proved on paper and regression tested, not fully formalized. No exhaustive novelty claim."
+}
