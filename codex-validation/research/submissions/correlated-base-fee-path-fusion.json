@@ -69,7 +69,7 @@
   "evidence": {
     "kind": "formal",
     "artifact_path": "research/artifacts/correlated-base-fee-path-fusion.json",
-    "reproduce": "210600 threshold checks and 25634 correlated-budget checks passed (fee_budget.py); Lean source candidate not compiled. REQUIRED BEFORE SUBMISSION: run pnp format and pnp check research/submissions/correlated-base-fee-path-fusion.json --lean in pinned Policy v7. No official local or hosted verification is claimed."
+    "reproduce": "210600 threshold checks and 25634 correlated-budget checks passed (fee_budget.py); Lean source candidate not compiled. REQUIRED BEFORE SUBMISSION: run pnp format and pnp check research/submissions/correlated-base-fee-path-fusion.json --lean in pinned Policy v7. No official local or hosted verification is claimed. First CI static check passed; Lean rejected unavailable by_contra tactic, replaced with core Classical.byContradiction; rechecking."
   },
   "dependencies": [],
   "attribution": {
