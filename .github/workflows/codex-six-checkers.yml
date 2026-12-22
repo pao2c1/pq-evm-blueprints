@@ -1,0 +1,56 @@
+name: ETHPQ six-checker candidate verification
+on:
+  push:
+    branches:
+      - 'codex/validate-ethpq-20261222'
+    paths:
+      - 'codex-validation/research/submissions/**'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      OPEN_MATH_PROBLEM_DIR: ${{ github.workspace }}/problem
+      OPEN_MATH_VERIFIER_DIR: ${{ github.workspace }}/protocol
+    steps:
+      - name: Read candidate revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: candidate
+          persist-credentials: false
+      - name: Read exact upstream configuration
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MuncleUscles/pq-evm-blueprints
+          ref: dce7406638661c0118ea7c9b0eb0603d53773082
+          path: problem
+          persist-credentials: false
+      - name: Read pinned verifier
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MuncleUscles/pnp.fun
+          ref: da044c0f7b80e61da5d03305fd5391083ab82a94
+          path: protocol
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.22.0
+      - name: Install trusted verifier
+        working-directory: protocol
+        run: npm ci --ignore-scripts
+      - name: Pull immutable official verifier image
+        working-directory: protocol
+        env:
+          FULL_LEAN_V7_IMAGE: 'ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:25ea569acb06a5aa50d75a95fd838f7f98125c736376414c64d0ecba7d9be406'
+        run: bash github/build-full-lean-v7.sh
+      - name: Run pnp static and six-kernel isolated verification
+        working-directory: problem
+        run: |
+          set -euo pipefail
+          mkdir -p research/artifacts research/submissions
+          cp ../candidate/codex-validation/research/artifacts/correlated-base-fee-path-fusion.json research/artifacts/
+          cp ../candidate/codex-validation/research/submissions/correlated-base-fee-path-fusion.json research/submissions/
+          node ../protocol/scripts/open-agent.mjs check research/submissions/correlated-base-fee-path-fusion.json
+          node ../protocol/scripts/open-agent.mjs check research/submissions/correlated-base-fee-path-fusion.json --lean
