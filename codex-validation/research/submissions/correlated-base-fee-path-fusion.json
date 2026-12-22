@@ -2,9 +2,9 @@
   "schema_version": 3,
   "problem": "pq-evm-blueprints",
   "kind": "lemma",
-  "title": "Exact EIP-1559 fee intervals under correlated trajectories and prefix-intersection fusion",
-  "claim": "For any finite family of admissible correlated gas-use trajectories, the natural starting fees below a specified cap which meet all intermediate and terminal windows are exactly the intersection of backward-reconstructed intervals. The single-step inverse window transformer commutes with intersection and finite folds, allowing a shared-suffix dynamic program indexed by exact remaining gas budget. A separate executable DP gives each endpoint with a legal extremizing path; the full budget DP itself has not yet been formalized in Lean.",
-  "novelty": "Extends #4173 beyond independent per-block gas ranges. Its previously credited inverse threshold proof is reused with attribution, not claimed novel. The new result handles arbitrary finite correlated path families and proves the fold-fusion lemma used to collapse identical residual-budget states. Independent intervals reject fee 11 in a two-block 5000-gas-total example where every legal correlated scenario admits it. This is a fee-update result, not a bug report.",
+  "title": "Exact residual-gas-budget dynamic programming for correlated EIP-1559 fee intervals",
+  "claim": "For every finite sequence of per-block gas-use ranges, intermediate fee bounds and terminal window, build the sequence of exact inverse windows indexed by total gas use. An Option-valued backward dynamic program that merges interval endpoints and distinguishes infeasible budgets (None) from legal budgets with an empty robust fee interval (Some) equals the full finite enumeration followed by intersection. The root also states the exact native EthLib EIP-1559 inverse threshold equivalence, reusing credited #4173.",
+  "novelty": "Extends credited #4173's independent ranges by imposing a shared budget and proving that compression of the exponential path family can commute with suffix enumeration and each native inverse update; the new dynamic program state keeps only two endpoints and an infeasibility tag. The original inverse threshold proof is reused and not claimed novel. Separate executable reference validates endpoint witnesses and a case admitting fee 11 excluded by independent ranges.",
   "prior_art": [
     {
       "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4173",
@@ -69,7 +69,7 @@
   "evidence": {
     "kind": "formal",
     "artifact_path": "research/artifacts/correlated-base-fee-path-fusion.json",
-    "reproduce": "210600 threshold checks and 25634 correlated-budget checks passed (fee_budget.py); Lean source candidate not compiled. REQUIRED BEFORE SUBMISSION: run pnp format and pnp check research/submissions/correlated-base-fee-path-fusion.json --lean in pinned Policy v7. No official local or hosted verification is claimed. First CI static check passed; Lean rejected unavailable by_contra tactic, replaced with core Classical.byContradiction; rechecking."
+    "reproduce": "Python regression passed 210600 inverse and 25634 budget checks. Candidate DP theorem awaiting pinned official six-checker verification; no formal pass claimed. Run pnp check research/submissions/correlated-base-fee-path-fusion.json --lean."
   },
   "dependencies": [],
   "attribution": {
@@ -77,5 +77,5 @@
     "license": "CC0-1.0 OR MIT OR Apache-2.0",
     "contributions": "Contributor directed the effort. Codex formulated the new candidate results, prepared Lean sources and implemented and ran Python regressions. Previously credited inverse-threshold proof in #4173 is attributed and reused directly."
   },
-  "limitations": "Natural-number fee update only, with given gas limits/usages; not header validity, transaction inclusion, initial London transition or adaptive game reachability. DP algorithm and endpoint witnesses are proved on paper and regression tested, not fully formalized. No exhaustive novelty claim."
+  "limitations": "Natural-number fee update only. Gas limits and per-step ranges supplied in advance. Does not establish header or transaction validity, the London transition, adaptive games or full execution. The proof candidate establishes DP equality with full inverse-window enumeration; the endpoint-attaining certificate implementation is independently tested but not formally verified. Global novelty not guaranteed."
 }
